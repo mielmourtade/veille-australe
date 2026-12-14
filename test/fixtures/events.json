@@ -1,0 +1,10 @@
+[
+  { "id": "f1", "type": "fishing", "start": "2026-11-21T10:00:00.000Z", "end": "2026-11-21T19:00:00.000Z", "position": { "lat": "-49.21", "lon": "69.8" }, "vessel": { "id": "a", "name": "ALPHA", "flag": "ESP", "ssvid": "224000001", "type": "fishing" } },
+  { "id": "n1", "type": "encounter", "start": "2026-11-22T02:00:00.000Z", "end": "2026-11-22T06:00:00.000Z", "position": { "lat": -48.9, "lon": 70.4 }, "vessel": { "id": "a", "name": "ALPHA", "flag": "ESP", "ssvid": "224000001", "type": "fishing" }, "encounter": { "vessel": { "id": "c", "name": "CHARLIE", "flag": "PAN", "ssvid": "351000001", "type": "carrier" } } },
+  { "id": "g1", "type": "gap", "start": "2026-11-23T00:00:00.000Z", "end": "2026-11-23T20:00:00.000Z", "position": { "lat": -49.5, "lon": 71 }, "vessel": { "id": "a", "name": "ALPHA", "flag": "ESP", "ssvid": "224000001", "type": "fishing" }, "gap": { "durationHours": 18 } },
+  { "id": "p1", "type": "port_visit", "start": "2026-11-24T08:00:00.000Z", "end": "2026-11-25T08:00:00.000Z", "position": { "lat": -49.35, "lon": 70.22 }, "vessel": { "id": "b", "name": "BRAVO", "flag": "FRA", "ssvid": "227000002", "type": "cargo" }, "port_visit": { "startAnchorage": { "name": "PORT-AUX-FRANCAIS" } } },
+  { "id": "x1", "type": "fishing", "start": "2026-11-21T10:00:00.000Z", "end": "2026-11-21T11:00:00.000Z", "position": { "lat": "abc", "lon": "69" }, "vessel": { "id": "a" } },
+  { "id": "x2", "type": "loitering", "start": "2026-11-21T10:00:00.000Z", "end": "2026-11-21T11:00:00.000Z", "position": { "lat": "125.2089", "lon": "12.1" }, "vessel": { "id": "a" } },
+  { "id": "x3", "type": "longline", "start": "2026-11-21T10:00:00.000Z", "end": "2026-11-21T11:00:00.000Z", "position": { "lat": -49, "lon": 69 }, "vessel": { "id": "a" } },
+  { "id": "x4", "type": "fishing", "start": "2026-11-21T10:00:00.000Z", "end": "2026-11-21T11:00:00.000Z", "position": { "lat": -49, "lon": 69 } }
+]

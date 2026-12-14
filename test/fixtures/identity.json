@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "dataset": "public-global-vessel-identity:latest",
+      "selfReportedInfo": [
+        { "id": "a", "ssvid": "224000001", "shipname": "ALPHA", "flag": "ESP", "callsign": "EA1", "imo": null, "shiptype": "FISHING", "transmissionDateTo": "2026-12-01T00:00:00Z" },
+        { "id": "a-old", "ssvid": "224000001", "shipname": "ALPHA VIEJO", "flag": "ESP", "callsign": "EA0", "imo": null, "shiptype": "FISHING", "transmissionDateTo": "2020-01-01T00:00:00Z" }
+      ],
+      "registryInfo": [{ "shipname": "ALPHA", "flag": "ESP", "imo": "9100001", "callsign": "EA1", "latestVesselInfo": true }],
+      "combinedSourcesInfo": [{
+        "shiptypes": [{ "name": "OTHER", "yearTo": "2020" }, { "name": "FISHING", "yearTo": "2026" }],
+        "geartypes": [{ "name": "SET_LONGLINES", "yearTo": "2026" }]
+      }],
+      "registryOwners": [
+        { "name": "ANCIEN ARMATEUR", "dateTo": "2019-01-01T00:00:00Z" },
+        { "name": "ARMADORA ALPHA SL", "dateTo": "2026-11-01T00:00:00Z" }
+      ],
+      "registryPublicAuthorizations": [{ "sourceCode": "IOTC" }, { "sourceCode": "CCAMLR" }, { "sourceCode": "IOTC" }]
+    },
+    {
+      "dataset": "public-global-vessel-identity:latest",
+      "selfReportedInfo": { "id": "m", "ssvid": "227000009", "shipname": "MARINE", "flag": "FRA", "callsign": "FA1", "imo": null, "shiptype": "MILITARY_OPS" }
+    }
+  ]
+}

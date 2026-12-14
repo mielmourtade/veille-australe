@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "public-global-presence:v3.0": [
+        { "vesselId": "a", "shipName": "ALPHA", "flag": "ESP", "mmsi": "224000001", "imo": "", "callsign": "EA1", "vesselType": "FISHING", "geartype": "SET_LONGLINES", "date": "2026-11-20", "hours": 12.5 },
+        { "vesselId": "a", "shipName": "ALPHA", "flag": "ESP", "mmsi": "224000001", "imo": "", "callsign": "EA1", "vesselType": "FISHING", "geartype": "SET_LONGLINES", "date": "2026-11-21", "hours": 3 },
+        { "vessel_id": "b", "shipName": "BRAVO", "flag": "FRA", "vessel_type": "CARGO", "date": "2026-11-21", "hours": 4 },
+        { "shipName": "SANS ID", "hours": 1 }
+      ]
+    }
+  ]
+}
