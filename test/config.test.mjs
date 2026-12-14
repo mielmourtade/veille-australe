@@ -24,6 +24,15 @@ test('une zone a soit un identifiant officiel, soit un polygone', () => {
   }
 });
 
+test('les revendications sur les îles Éparses sont signalées, État par État', () => {
+  const note = Object.fromEntries(config.zones.map((z) => [z.key, z.note ?? '']));
+  assert.match(note.glorieuses, /Madagascar/);
+  assert.match(note.glorieuses, /Comores/);
+  for (const key of ['juan-de-nova', 'bassas-da-india', 'europa']) assert.match(note[key], /Madagascar/, key);
+  assert.match(note.tromelin, /Maurice/);
+  assert.doesNotMatch(note.tromelin, /Madagascar/);
+});
+
 test("les points d'étiquette sont des coordonnées valides", () => {
   for (const z of config.zones) {
     const [lon, lat] = z.label;

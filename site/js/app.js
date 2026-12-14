@@ -101,7 +101,7 @@ function renderDetail(v) {
     ['Type', `${vesselTypeLabel(v.vesselType)}${v.gearType ? ` (${v.gearType.replaceAll('_', ' ')})` : ''}`],
     ['Pavillon', v.flag ?? 'Inconnu'],
     ['Armateur', v.owner ?? 'Non renseigné'],
-    ['Autorisations publiques', v.authorizations.length > 0 ? v.authorizations.join(', ') : 'Aucune connue'],
+    ['Autorisations publiques', v.authorizations === null ? 'Non disponible' : v.authorizations.length > 0 ? v.authorizations.join(', ') : 'Aucune connue'],
     ['Présence', v.presenceHours > 0 ? `${fmtHours(v.presenceHours)}, du ${fmtDate(v.firstSeen)} au ${fmtDate(v.lastSeen)}` : `Non mesurée (vu le ${fmtDate(v.lastSeen)})`],
     ['Zones', zoneNames(v.zones)],
     ['Identifiants', ids || '—'],

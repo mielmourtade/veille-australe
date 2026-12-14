@@ -26,6 +26,14 @@ test('un jeu de données correct est accepté', () => {
   assert.deepEqual(validateDataset(dataset()), []);
 });
 
+test('des autorisations inconnues (null) sont acceptées, une valeur absurde non', () => {
+  const d = dataset();
+  d.vessels[0].authorizations = null;
+  assert.deepEqual(validateDataset(d), []);
+  d.vessels[0].authorizations = 'IOTC';
+  assert.deepEqual(validateDataset(d), ['vessels[0].authorizations invalide']);
+});
+
 test('un jeu sans navire ni événement est valide', () => {
   const d = dataset();
   d.vessels = []; d.events = []; d.density = [];

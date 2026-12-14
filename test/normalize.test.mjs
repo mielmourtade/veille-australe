@@ -60,12 +60,24 @@ test('normalise une identité complète', () => {
   });
 });
 
+test('ignore un événement sans date valide et refuse une durée négative', () => {
+  const vessel = { id: 'a', name: 'ALPHA', flag: 'ESP', ssvid: '224000001', type: 'FISHING' };
+  const position = { lat: -49, lon: 70 };
+  const { events } = normalizeEvents([
+    { id: 'sans-date', type: 'fishing', position, vessel },
+    { id: 'date-illisible', type: 'fishing', start: 'hier', position, vessel },
+    { id: 'gap-negatif', type: 'gap', start: '2026-11-21T10:00:00Z', end: '2026-11-21T04:00:00Z', gap: { durationHours: -6 }, position, vessel },
+  ], 'kerguelen');
+  assert.deepEqual(events.map((e) => [e.id, e.durationHours]), [['gap-negatif', null]]);
+});
+
 test('normalise une identité minimale (selfReportedInfo en objet)', () => {
   const [, minimal] = fixture('identity.json').entries;
   const idt = normalizeIdentity(minimal);
   assert.deepEqual(idt.ids, ['m']);
   assert.equal(idt.selfReportedShiptype, 'MILITARY_OPS');
   assert.equal(idt.owner, null);
-  assert.deepEqual(idt.authorizations, []);
+  assert.equal(idt.authorizations, null, 'champ absent : autorisations inconnues, pas « aucune »');
+  assert.deepEqual(normalizeIdentity({ selfReportedInfo: [], registryPublicAuthorizations: [] }).authorizations, []);
   assert.equal(idt.vesselType, null);
 });

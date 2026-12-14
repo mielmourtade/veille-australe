@@ -75,6 +75,8 @@ export function normalizeEvents(rawEvents, zone) {
     const main = vesselStub(raw?.vessel);
     if (!type || !raw.id || !main || lat === null || lon === null) continue;
     if (Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    // Un événement sans date lisible ferait rejeter tout le fichier : on l'écarte seul.
+    if (str(raw.start) === null || Number.isNaN(Date.parse(str(raw.start)))) continue;
     const gapHours = num(raw.gap?.durationHours);
     const base = {
       type,
@@ -83,7 +85,7 @@ export function normalizeEvents(rawEvents, zone) {
       lat,
       lon,
       zone,
-      durationHours: type === 'gap' && gapHours !== null ? gapHours : hoursBetween(raw.start, raw.end),
+      durationHours: type === 'gap' && gapHours !== null && gapHours >= 0 ? gapHours : hoursBetween(raw.start, raw.end),
       anchorage: str(raw.port_visit?.startAnchorage?.name ?? raw.port_visit?.intermediateAnchorage?.name ?? raw.port_visit?.endAnchorage?.name),
     };
     const other = type === 'encounter' ? vesselStub(raw.encounter?.vessel) : null;
@@ -116,6 +118,9 @@ export function normalizeIdentity(entry) {
     vesselType: latestName(combined?.shiptypes),
     gearType: latestName(combined?.geartypes),
     owner: str(owner?.name),
-    authorizations: [...new Set((entry?.registryPublicAuthorizations ?? []).map((a) => str(a?.sourceCode)).filter(Boolean))].sort(),
+    // Champ absent = information indisponible (null), à ne pas confondre avec « aucune autorisation » ([]).
+    authorizations: Array.isArray(entry?.registryPublicAuthorizations)
+      ? [...new Set(entry.registryPublicAuthorizations.map((a) => str(a?.sourceCode)).filter(Boolean))].sort()
+      : null,
   };
 }

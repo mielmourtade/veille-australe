@@ -22,7 +22,7 @@ export const EVENT_TYPES = {
   fishing: 'Pêche',
   encounter: 'Rencontre en mer',
   loitering: 'Arrêt prolongé en mer',
-  gap: 'Balise coupée',
+  gap: 'Signal AIS interrompu',
   port_visit: 'Escale',
 };
 export const EVENT_TYPE_KEYS = Object.keys(EVENT_TYPES);

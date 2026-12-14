@@ -37,7 +37,7 @@ export function validateDataset(data) {
     if (!CONFIDENCES.includes(v.confidence)) err(`${at}.confidence inconnue : ${v.confidence}`);
     if (!Array.isArray(v.reasons) || v.reasons.length === 0 || v.reasons.some((r) => typeof r !== 'string')) err(`${at}.reasons invalide`);
     if (!Array.isArray(v.alerts) || v.alerts.some((a) => !ALERT_TYPES.includes(a?.type) || typeof a?.text !== 'string')) err(`${at}.alerts invalide`);
-    if (!Array.isArray(v.authorizations)) err(`${at}.authorizations invalide`);
+    if (v.authorizations !== null && !Array.isArray(v.authorizations)) err(`${at}.authorizations invalide`);
   });
 
   if (!Array.isArray(events)) err('events doit être un tableau');

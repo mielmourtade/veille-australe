@@ -6,7 +6,7 @@ const IDENTITY_FIELDS = ['name', 'flag', 'mmsi', 'imo', 'callsign', 'vesselType'
 function emptyVessel(id) {
   return {
     id, name: null, flag: null, mmsi: null, imo: null, callsign: null, vesselType: null, gearType: null,
-    selfReportedShiptype: null, owner: null, authorizations: [], zones: new Set(), presenceHours: 0, days: new Set(),
+    selfReportedShiptype: null, owner: null, authorizations: null, zones: new Set(), presenceHours: 0, days: new Set(),
   };
 }
 
@@ -56,6 +56,7 @@ export function assembleDataset({
   }
 
   const zoneNames = Object.fromEntries(zones.map((z) => [z.key, z.name]));
+  const approximateZones = zones.filter((z) => z.regionId === null).map((z) => z.key);
   const outVessels = [...vessels.values()].map((v) => {
     const days = [...v.days].sort();
     const record = {
@@ -65,7 +66,7 @@ export function assembleDataset({
       firstSeen: days[0] ?? null, lastSeen: days[days.length - 1] ?? null,
       gfwUrl: GFW_VESSEL_URL + encodeURIComponent(v.id),
     };
-    const verdict = classify({ ...record, selfReportedShiptype: v.selfReportedShiptype }, uniqueEvents, { knownVessels, zoneNames });
+    const verdict = classify({ ...record, selfReportedShiptype: v.selfReportedShiptype }, uniqueEvents, { knownVessels, zoneNames, approximateZones });
     return { ...record, ...verdict };
   });
   outVessels.sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)) || String(a.name).localeCompare(String(b.name)));

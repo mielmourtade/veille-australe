@@ -90,9 +90,14 @@ test('règle 10 : type inconnu', () => {
   assert.match(r.reasons[0], /^Type inconnu/);
 });
 
-test('signal : balise coupée', () => {
+test('signal : interruption du signal AIS, sans présumer une coupure volontaire', () => {
   const r = run(vessel(), [ev({ type: 'gap', durationHours: 18 })]);
-  assert.deepEqual(r.alerts, [{ type: 'gap', text: 'Balise coupée pendant 18 h dans la zone de Kerguelen (21 nov.).' }]);
+  assert.deepEqual(r.alerts, [{ type: 'gap', text: 'Signal AIS interrompu pendant 18 h dans la zone de Kerguelen (21 nov.).' }]);
+});
+
+test('signal : interruption de durée inconnue, sans tiret à la place des heures', () => {
+  const r = run(vessel(), [ev({ type: 'gap', durationHours: null })]);
+  assert.deepEqual(r.alerts.map((a) => a.text), ['Signal AIS interrompu dans la zone de Kerguelen (21 nov.).']);
 });
 
 test('signal : rencontre en mer, partenaire inconnu', () => {
@@ -106,6 +111,21 @@ test('signal : pêche apparente d’un navire étranger seulement', () => {
   assert.ok(!run(vessel({ flag: 'FRA' }), [ev()]).alerts.some((a) => a.type === 'foreign_fishing'));
   assert.ok(!run(vessel({ flag: 'XXX' })).alerts.some((a) => a.type === 'foreign_fishing'));
   assert.ok(!run(vessel({ flag: null }), [ev()]).alerts.some((a) => a.type === 'foreign_fishing'));
+});
+
+test('signal : la pêche étrangère nomme la zone au lieu de la dire française', () => {
+  const r = run(vessel({ flag: 'XXX' }), [ev()]);
+  assert.deepEqual(r.alerts.filter((a) => a.type === 'foreign_fishing').map((a) => a.text), [
+    "Pêche apparente d'un navire étranger (pavillon XXX) dans la zone de Kerguelen : à vérifier, cela ne prouve pas une infraction.",
+  ]);
+});
+
+test('signal : pas de pêche étrangère signalée hors zone économique reconnue', () => {
+  const opts = { approximateZones: ['adelie'] };
+  const adelie = ev({ zone: 'adelie', lat: -65, lon: 139 });
+  assert.ok(!run(vessel({ flag: 'KOR' }), [adelie], opts).alerts.some((a) => a.type === 'foreign_fishing'));
+  const mixed = run(vessel({ flag: 'KOR' }), [adelie, ev()], opts).alerts.find((a) => a.type === 'foreign_fishing');
+  assert.match(mixed.text, /dans la zone de Kerguelen :/);
 });
 
 test('les pavillons des territoires français ne sont pas étrangers', () => {

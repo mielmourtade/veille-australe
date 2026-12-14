@@ -76,27 +76,31 @@ function decide(vessel, own, knownVessels, zoneNames) {
   return { category: 'indetermine', confidence: 'faible', reasons: [`${vesselTypeLabel(type)} : pas assez d'indices pour déduire la raison de sa présence.`] };
 }
 
-function alertsFor(vessel, own, zoneNames) {
+function alertsFor(vessel, own, zoneNames, approximate) {
   const alerts = [];
   for (const e of own) {
     if (e.type === 'gap') {
-      alerts.push({ type: 'gap', text: `Balise coupée pendant ${fmtHours(e.durationHours)} dans ${zonePhrase([e.zone], zoneNames)} (${fmtDate(e.start)}).` });
+      // « Interrompu » et non « coupé » : une interruption peut venir de la réception satellite, pas forcément du navire.
+      const during = e.durationHours === null ? '' : ` pendant ${fmtHours(e.durationHours)}`;
+      alerts.push({ type: 'gap', text: `Signal AIS interrompu${during} dans ${zonePhrase([e.zone], zoneNames)} (${fmtDate(e.start)}).` });
     }
     if (e.type === 'encounter') {
       alerts.push({ type: 'encounter', text: `Rencontre en mer avec ${e.otherVesselName ?? 'un navire non identifié'} (${fmtDate(e.start)}).` });
     }
   }
-  const fished = own.some((e) => e.type === 'fishing');
-  if (vessel.vesselType === 'fishing' && fished && vessel.flag && !FRENCH_FLAGS.has(vessel.flag)) {
+  // Seules comptent les zones économiques reconnues : la Terre Adélie n'en a pas, et la pêche y relève de la CCAMLR.
+  // Le texte nomme la zone au lieu de la dire « française » : plusieurs îles Éparses sont revendiquées par d'autres États.
+  const fishedZones = own.filter((e) => e.type === 'fishing' && !approximate.has(e.zone)).map((e) => e.zone);
+  if (vessel.vesselType === 'fishing' && fishedZones.length > 0 && vessel.flag && !FRENCH_FLAGS.has(vessel.flag)) {
     alerts.push({
       type: 'foreign_fishing',
-      text: `Pêche apparente d'un navire étranger (pavillon ${vessel.flag}) dans une zone française : à vérifier, cela ne prouve pas une infraction.`,
+      text: `Pêche apparente d'un navire étranger (pavillon ${vessel.flag}) dans ${zonePhrase(fishedZones, zoneNames)} : à vérifier, cela ne prouve pas une infraction.`,
     });
   }
   return alerts;
 }
 
-export function classify(vessel, events, { knownVessels = [], zoneNames = {} } = {}) {
+export function classify(vessel, events, { knownVessels = [], zoneNames = {}, approximateZones = [] } = {}) {
   const own = events.filter((e) => e.vesselId === vessel.id);
-  return { ...decide(vessel, own, knownVessels, zoneNames), alerts: alertsFor(vessel, own, zoneNames) };
+  return { ...decide(vessel, own, knownVessels, zoneNames), alerts: alertsFor(vessel, own, zoneNames, new Set(approximateZones)) };
 }

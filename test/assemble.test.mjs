@@ -55,7 +55,19 @@ test('crée un navire connu seulement par un événement, sans identité', () =>
   assert.equal(c.name, null);
   assert.equal(c.flag, null);
   assert.equal(c.category, 'transbordement');
-  assert.deepEqual(c.authorizations, []);
+  assert.equal(c.authorizations, null);
+});
+
+test('pas de signal de pêche étrangère dans la zone approximative de Terre Adélie', () => {
+  const d = build({
+    presenceRows: [presence({ zone: 'adelie' })],
+    events: [event({ zone: 'adelie', lat: -65, lon: 139 })],
+    stubs: [{ id: 'a', name: 'ALPHA', flag: 'ESP', mmsi: '224000001', vesselType: 'fishing' }],
+  });
+  const a = d.vessels.find((v) => v.id === 'a');
+  assert.equal(a.category, 'peche_active');
+  assert.ok(!a.alerts.some((x) => x.type === 'foreign_fishing'));
+  assert.deepEqual(validateDataset(d), []);
 });
 
 test('élimine les événements en double', () => {
