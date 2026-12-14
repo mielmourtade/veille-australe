@@ -1,0 +1,25 @@
+{
+  "regionDataset": "public-eez-areas",
+  "districts": [
+    { "key": "kerguelen", "name": "Kerguelen" },
+    { "key": "crozet", "name": "Crozet" },
+    { "key": "amsterdam", "name": "St-Paul et Amsterdam" },
+    { "key": "eparses", "name": "Îles Éparses" },
+    { "key": "adelie", "name": "Terre Adélie" }
+  ],
+  "zones": [
+    { "key": "kerguelen", "name": "Kerguelen", "district": "kerguelen", "regionId": 8387, "label": [69.5, -49.3], "note": null },
+    { "key": "crozet", "name": "Crozet", "district": "crozet", "regionId": 8385, "label": [51.8, -46.4], "note": null },
+    { "key": "amsterdam", "name": "Saint-Paul et Amsterdam", "district": "amsterdam", "regionId": 8386, "label": [77.55, -38.2], "note": null },
+    { "key": "juan-de-nova", "name": "Juan de Nova", "district": "eparses", "regionId": 8339, "label": [42.71, -17.05], "note": null },
+    { "key": "bassas-da-india", "name": "Bassas da India", "district": "eparses", "regionId": 8340, "label": [39.69, -21.48], "note": null },
+    { "key": "europa", "name": "Europa", "district": "eparses", "regionId": 8341, "label": [40.36, -22.37], "note": null },
+    { "key": "glorieuses", "name": "Glorieuses", "district": "eparses", "regionId": 48945, "label": [47.3, -11.55], "note": "Zone revendiquée aussi par Madagascar" },
+    { "key": "tromelin", "name": "Tromelin", "district": "eparses", "regionId": 48946, "label": [54.52, -15.89], "note": "Zone revendiquée aussi par Maurice et Madagascar" },
+    {
+      "key": "adelie", "name": "Terre Adélie", "district": "adelie", "regionId": null, "label": [140.0, -66.66],
+      "note": "Zone approximative : aucune zone économique reconnue (traité sur l'Antarctique)",
+      "polygon": [[[136, -60], [142, -60], [142, -67.5], [136, -67.5], [136, -60]]]
+    }
+  ]
+}

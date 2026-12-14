@@ -1,0 +1,16 @@
+{
+  "name": "veille-australe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Carte des navires présents dans les eaux des Terres australes et antarctiques françaises, à partir de données ouvertes.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "fetch": "node scripts/fetch-data.mjs",
+    "demo": "node scripts/make-demo.mjs",
+    "build-geo": "node scripts/build-geo.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "license": "MIT"
+}

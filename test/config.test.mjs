@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const config = JSON.parse(readFileSync(new URL('../config/zones.json', import.meta.url), 'utf8'));
+
+test('les 9 zones du cahier des charges sont présentes', () => {
+  assert.deepEqual(config.zones.map((z) => z.key).sort(), [
+    'adelie', 'amsterdam', 'bassas-da-india', 'crozet', 'europa', 'glorieuses', 'juan-de-nova', 'kerguelen', 'tromelin',
+  ]);
+});
+
+test('chaque zone a une clé unique et un district déclaré', () => {
+  const keys = config.zones.map((z) => z.key);
+  assert.equal(new Set(keys).size, keys.length);
+  const districts = new Set(config.districts.map((d) => d.key));
+  for (const z of config.zones) assert.ok(districts.has(z.district), z.key);
+});
+
+test('une zone a soit un identifiant officiel, soit un polygone', () => {
+  for (const z of config.zones) {
+    assert.equal(z.regionId === null, Array.isArray(z.polygon), z.key);
+    if (z.regionId !== null) assert.ok(Number.isInteger(z.regionId), z.key);
+  }
+});
+
+test("les points d'étiquette sont des coordonnées valides", () => {
+  for (const z of config.zones) {
+    const [lon, lat] = z.label;
+    assert.ok(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90, z.key);
+  }
+});
