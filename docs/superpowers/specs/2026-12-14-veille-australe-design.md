@@ -221,8 +221,11 @@ navires de l'API.
 
 ## 8. Mode démonstration
 
-`demo.json` contient des navires et événements **fictifs** (noms inventés, pavillons
-codés XXX/YYY/ZZZ, `meta.demo = true`). Le site l'utilise si `latest.json` est absent
+`demo.json` contient des navires et événements **fictifs** (noms inventés, MMSI
+`000000xxx`, pavillon FRA pour les navires « français » fictifs et codes XXX/YYY/ZZZ
+pour les étrangers, `meta.demo = true`), générés de façon déterministe par
+`scripts/make-demo.mjs` avec la même chaîne que les données réelles. Le site l'utilise
+si `latest.json` est absent
 ou si l'adresse contient `?demo=1`. Un bandeau permanent « Démonstration — données
 fictives » s'affiche alors. Cela permet de publier le site avant d'avoir la clé API.
 
