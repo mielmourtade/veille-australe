@@ -4,6 +4,8 @@ import { vesselTypeLabel } from '../../site/js/categories.js';
 const STATE_SHIPTYPE = /MILITARY|LAW_ENFORCEMENT|NAVY|GOVERNMENT|COAST_GUARD/i;
 const FREIGHT = new Set(['cargo', 'tanker', 'passenger', 'bunker']);
 const RESEARCH = new Set(['research', 'seismic_vessel']);
+// Pavillons français au sens ISO 3166 : métropole, TAAF (registre de Kerguelen) et outre-mer.
+const FRENCH_FLAGS = new Set(['FRA', 'ATF', 'REU', 'MYT', 'GLP', 'MTQ', 'GUF', 'SPM', 'BLM', 'MAF', 'NCL', 'PYF', 'WLF']);
 
 const de = (name) => (/^[aeiouyàâéèêîôû]/i.test(name) ? `d'${name}` : `de ${name}`);
 
@@ -85,7 +87,7 @@ function alertsFor(vessel, own, zoneNames) {
     }
   }
   const fished = own.some((e) => e.type === 'fishing');
-  if (vessel.vesselType === 'fishing' && fished && vessel.flag && vessel.flag !== 'FRA') {
+  if (vessel.vesselType === 'fishing' && fished && vessel.flag && !FRENCH_FLAGS.has(vessel.flag)) {
     alerts.push({
       type: 'foreign_fishing',
       text: `Pêche apparente d'un navire étranger (pavillon ${vessel.flag}) dans une zone française : à vérifier, cela ne prouve pas une infraction.`,

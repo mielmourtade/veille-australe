@@ -108,6 +108,12 @@ test('signal : pêche apparente d’un navire étranger seulement', () => {
   assert.ok(!run(vessel({ flag: null }), [ev()]).alerts.some((a) => a.type === 'foreign_fishing'));
 });
 
+test('les pavillons des territoires français ne sont pas étrangers', () => {
+  for (const flag of ['ATF', 'REU', 'MYT']) {
+    assert.ok(!run(vessel({ flag }), [ev()]).alerts.some((a) => a.type === 'foreign_fishing'), flag);
+  }
+});
+
 test('n’utilise que les événements du navire classé', () => {
   const r = run(vessel(), [ev({ vesselId: 'autre' }), ev({ vesselId: 'autre', type: 'gap' })]);
   assert.equal(r.category, 'peche_transit');

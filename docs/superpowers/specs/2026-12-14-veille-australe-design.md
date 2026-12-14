@@ -185,7 +185,8 @@ Chaque règle produit au moins une phrase de justification en français dans `re
 **Signaux d'attention** (indépendants de la catégorie, cumulables) :
 - coupure de balise dans une zone : « Balise coupée pendant X h dans la zone de … » ;
 - rencontre en mer : « Rencontre en mer avec … le … » ;
-- navire de pêche étranger (pavillon autre que FRA) avec pêche apparente dans une ZEE
+- navire de pêche étranger (pavillon non français : ni FRA, ni ATF pour les TAAF, ni
+  un autre territoire d'outre-mer comme REU ou MYT) avec pêche apparente dans une ZEE
   française : « Pêche apparente d'un navire étranger ; à vérifier, ne prouve pas une
   infraction ».
 
