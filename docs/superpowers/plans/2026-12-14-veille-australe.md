@@ -3395,7 +3395,10 @@ Points à confirmer :
 - la forme du corps `region` / `geometry` des événements ;
 - les champs `encounter.vessel`, `gap.durationHours` et `port_visit.startAnchorage.name` ;
 - la réponse de `context-layers` ;
-- si le paramètre `registries-info-data=ALL` est accepté par `GET /vessels`.
+- si le paramètre `registries-info-data=ALL` est accepté par `GET /vessels` ;
+- si les rencontres arrivent une fois par paire ou une fois par navire (sinon chaque rencontre apparaît deux fois) ;
+- si `nextOffset` est toujours fourni quand il reste des pages (sinon la pagination s'arrête à 100) ;
+- si les armateurs et autorisations arrivent sans `includes[]` explicite (sinon les fiches affichent « Non disponible »).
 
 Si les rapports 4Wings dépassent souvent 100 s (erreur 524), il faut interroger `GET /v3/4wings/last-report` au lieu de relancer le rapport.
 
