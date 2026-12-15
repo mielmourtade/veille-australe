@@ -33,8 +33,8 @@ function presenceReport(client, zone, regionDataset, window, extra) {
   if (zone.regionId !== null) {
     return client.request('GET', '/4wings/report', { query: { ...query, 'region-id': zone.regionId, 'region-dataset': regionDataset } });
   }
-  const collection = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: zoneGeometry(zone) }] };
-  return client.request('POST', '/4wings/report', { query, body: { geojson: JSON.stringify(collection) } });
+  // Géométrie en objet, comme dans la documentation actuelle : en texte, l'API répond 422 « body malformed ».
+  return client.request('POST', '/4wings/report', { query, body: { geojson: zoneGeometry(zone) } });
 }
 
 export async function checkRegions(client, config) {
@@ -135,9 +135,16 @@ export async function main({ env = process.env, now = new Date(), log = console.
   return { written: true, data };
 }
 
+// Dans GitHub Actions, la ligne devient une annotation : l'erreur se lit alors par l'API publique, sans télécharger les journaux.
+export function failureLine(err, env = process.env) {
+  const text = `Échec de la collecte : ${err.message}`;
+  if (env.GITHUB_ACTIONS !== 'true') return text;
+  return `::error title=Collecte::${text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
-    console.error(`Échec de la collecte : ${err.message}`);
+    console.error(failureLine(err));
     process.exitCode = 1;
   });
 }

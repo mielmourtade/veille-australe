@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeWindow, checkRegions, collect, sameContent, main, EVENT_DATASETS } from '../scripts/fetch-data.mjs';
+import { computeWindow, checkRegions, collect, sameContent, main, failureLine, EVENT_DATASETS } from '../scripts/fetch-data.mjs';
+
+test('en CI, l’échec est publié comme annotation GitHub, lisible sans connexion', () => {
+  const err = new Error('Erreur 422 : 100% "body malformed"\nsuite');
+  assert.equal(failureLine(err, {}), 'Échec de la collecte : Erreur 422 : 100% "body malformed"\nsuite');
+  assert.equal(failureLine(err, { GITHUB_ACTIONS: 'true' }), '::error title=Collecte::Échec de la collecte : Erreur 422 : 100%25 "body malformed"%0Asuite');
+});
 
 const config = {
   regionDataset: 'public-eez-areas',
@@ -55,7 +61,8 @@ test('collecte présence, densité, événements et identités pour chaque zone'
   const density = reports.find((c) => c.method === 'GET' && c.query['group-by'] === undefined);
   assert.equal(density.query['spatial-resolution'], 'LOW');
   const adelie = reports.find((c) => c.method === 'POST' && c.query['group-by'] === 'VESSEL_ID');
-  assert.equal(JSON.parse(adelie.body.geojson).features[0].geometry.type, 'Polygon');
+  // L'API refuse un GeoJSON en texte (422 « body malformed », première collecte du 15/12/2026) : géométrie en objet.
+  assert.deepEqual(adelie.body.geojson, { type: 'Polygon', coordinates: [[[136, -60], [142, -60], [142, -67.5], [136, -67.5], [136, -60]]] });
   const eventCalls = client.calls.filter((c) => c.paginated);
   assert.equal(eventCalls.length, EVENT_DATASETS.length * 2);
   assert.deepEqual(eventCalls[0].body.region, { dataset: 'public-eez-areas', id: 8387 });
