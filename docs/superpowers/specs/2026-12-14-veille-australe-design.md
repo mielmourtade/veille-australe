@@ -45,11 +45,11 @@ Global Fishing Watch (jeu `public-eez-areas`). Vérifiés le 14/12/2026.
 | `kerguelen` | Kerguelen | Kerguelen | 8387 |
 | `crozet` | Crozet | Crozet | 8385 |
 | `amsterdam` | Saint-Paul et Amsterdam | Saint-Paul-et-Amsterdam | 8386 |
-| `juan-de-nova` | Juan de Nova | Îles Éparses | 8339 |
-| `bassas-da-india` | Bassas da India | Îles Éparses | 8340 |
-| `europa` | Europa | Îles Éparses | 8341 |
-| `glorieuses` | Glorieuses (revendiquées aussi par Madagascar) | Îles Éparses | 48945 |
-| `tromelin` | Tromelin (revendiquée aussi par Maurice et Madagascar) | Îles Éparses | 48946 |
+| `juan-de-nova` | Juan de Nova (revendiquée aussi par Madagascar) | Îles Éparses | 8339 |
+| `bassas-da-india` | Bassas da India (revendiqué aussi par Madagascar) | Îles Éparses | 8340 |
+| `europa` | Europa (revendiquée aussi par Madagascar) | Îles Éparses | 8341 |
+| `glorieuses` | Glorieuses (revendiquées aussi par Madagascar et les Comores) | Îles Éparses | 48945 |
+| `tromelin` | Tromelin (revendiquée aussi par Maurice) | Îles Éparses | 48946 |
 | `adelie` | Terre Adélie (zone approximative) | Terre Adélie | polygone maison |
 
 **Terre Adélie** : aucune ZEE reconnue (revendications gelées par le traité sur
@@ -183,12 +183,15 @@ Les règles s'appliquent dans cet ordre ; la première qui correspond fixe la ca
 Chaque règle produit au moins une phrase de justification en français dans `reasons`.
 
 **Signaux d'attention** (indépendants de la catégorie, cumulables) :
-- coupure de balise dans une zone : « Balise coupée pendant X h dans la zone de … » ;
+- interruption du signal AIS dans une zone : « Signal AIS interrompu pendant X h dans la
+  zone de … » (sans « pendant X h » si la durée est inconnue) ; « interrompu » plutôt que
+  « coupé », car la cause peut être la réception satellite ;
 - rencontre en mer : « Rencontre en mer avec … le … » ;
 - navire de pêche étranger (pavillon non français : ni FRA, ni ATF pour les TAAF, ni
   un autre territoire d'outre-mer comme REU ou MYT) avec pêche apparente dans une ZEE
-  française : « Pêche apparente d'un navire étranger ; à vérifier, ne prouve pas une
-  infraction ».
+  reconnue, donc hors Terre Adélie : « Pêche apparente d'un navire étranger (pavillon …)
+  dans la zone de … : à vérifier, cela ne prouve pas une infraction ». Le texte nomme la
+  zone au lieu de la dire française, plusieurs îles Éparses étant revendiquées.
 
 **Catégories affichées** : Pêche active, Pêche en transit, Transbordement possible,
 Logistique des bases, État / militaire, Recherche scientifique, Commerce en transit,

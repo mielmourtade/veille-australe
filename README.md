@@ -24,7 +24,7 @@ flowchart LR
 1. **Collecte** (`scripts/fetch-data.mjs`). Pour chacune des 9 zones, le script récupère :
    - la présence des navires jour par jour ;
    - la densité du trafic ;
-   - les événements localisés : pêche apparente, rencontres en mer, arrêts prolongés, coupures de balise et escales ;
+   - les événements localisés : pêche apparente, rencontres en mer, arrêts prolongés, interruptions du signal AIS et escales ;
    - l'identité des navires, croisée avec les registres publics.
 2. **Raison probable** (`scripts/lib/classify.mjs`). Des règles simples et lisibles sont appliquées dans l'ordre :
 
@@ -40,7 +40,7 @@ flowchart LR
 | Commerce en transit | les mêmes, sans escale |
 | Indéterminé | rien de concluant |
 
-3. **Signaux d'attention** : coupure de balise dans une zone, rencontre en mer, pêche apparente d'un navire étranger. Ce sont des faits observés, jamais des accusations.
+3. **Signaux d'attention** : interruption du signal AIS dans une zone, rencontre en mer, pêche apparente d'un navire étranger dans une zone économique reconnue (donc pas en Terre Adélie). Ce sont des faits observés, jamais des accusations.
 4. **Validation** (`scripts/lib/validate.mjs`) : un fichier mal formé n'est jamais publié. Le site garde alors les dernières données.
 
 ## Limites
@@ -49,7 +49,8 @@ flowchart LR
 - Seuls les navires qui émettent une **balise AIS** sont visibles ; la plupart des navires militaires l'éteignent.
 - La position d'un navire n'est connue qu'au moment de ses **événements**, pas sur toute sa route.
 - La raison affichée est une **déduction**, accompagnée d'un niveau de confiance.
-- Les Glorieuses et Tromelin sont aussi revendiquées par Madagascar et par Maurice. La Terre Adélie n'a pas de zone économique reconnue, donc sa zone est approximative.
+- Une **interruption du signal AIS** peut venir d'une mauvaise réception satellite, fréquente dans l'océan Austral : ce n'est pas forcément une coupure volontaire.
+- La souveraineté française sur les îles Éparses est contestée : Madagascar revendique les Glorieuses, Juan de Nova, Europa et Bassas da India, les Comores revendiquent aussi les Glorieuses, et Maurice revendique Tromelin. La Terre Adélie n'a pas de zone économique reconnue, donc sa zone est approximative.
 
 ## Lancer le projet
 
