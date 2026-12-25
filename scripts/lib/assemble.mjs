@@ -1,4 +1,5 @@
 import { classify } from './classify.mjs';
+import { preciseType } from './normalize.mjs';
 
 const GFW_VESSEL_URL = 'https://globalfishingwatch.org/map/fishing-activity/default-public/vessel/';
 const IDENTITY_FIELDS = ['name', 'flag', 'mmsi', 'imo', 'callsign', 'vesselType', 'gearType'];
@@ -61,7 +62,7 @@ export function assembleDataset({
     const days = [...v.days].sort();
     const record = {
       id: v.id, name: v.name, flag: cleanFlag(v.flag), mmsi: v.mmsi, imo: v.imo, callsign: v.callsign,
-      vesselType: v.vesselType, gearType: v.gearType, owner: v.owner, authorizations: v.authorizations,
+      vesselType: preciseType(v.vesselType, v.gearType), gearType: v.gearType, owner: v.owner, authorizations: v.authorizations,
       zones: [...v.zones].sort(), presenceHours: round1(v.presenceHours),
       firstSeen: days[0] ?? null, lastSeen: days[days.length - 1] ?? null,
       gfwUrl: GFW_VESSEL_URL + encodeURIComponent(v.id),

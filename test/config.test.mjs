@@ -39,3 +39,7 @@ test("les points d'étiquette sont des coordonnées valides", () => {
     assert.ok(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90, z.key);
   }
 });
+
+test('les notes et les noms suivent la typographie du site', () => {
+  for (const text of [...config.zones.flatMap((z) => [z.name, z.note]), ...config.districts.map((d) => d.name)].filter(Boolean)) assert.doesNotMatch(text, /[–—·;']|St-/, text);
+});

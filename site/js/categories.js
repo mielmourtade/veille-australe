@@ -1,12 +1,12 @@
 export const CATEGORIES = [
-  { key: 'peche_active', label: 'Pêche active', color: '#EF9F27', shape: { d: 'M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11Z', mode: 'fill' } },
-  { key: 'peche_transit', label: 'Pêche en transit', color: '#FAC775', shape: { d: 'M8 3a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z', mode: 'stroke' } },
-  { key: 'transbordement', label: 'Transbordement possible', color: '#F0997B', shape: { d: 'M8 2L14.5 13.5H1.5Z', mode: 'fill' } },
-  { key: 'logistique', label: 'Logistique des bases', color: '#5DCAA5', shape: { d: 'M3 3H13V13H3Z', mode: 'fill' } },
-  { key: 'etat', label: 'État / militaire', color: '#AFA9EC', shape: { d: 'M8 1.5L14.5 8L8 14.5L1.5 8Z', mode: 'fill' } },
-  { key: 'recherche', label: 'Recherche scientifique', color: '#85B7EB', shape: { d: 'M8 1.5L13.6 4.75V11.25L8 14.5L2.4 11.25V4.75Z', mode: 'fill' } },
-  { key: 'commerce', label: 'Commerce en transit', color: '#B4B2A9', shape: { d: 'M3.5 3.5H12.5V12.5H3.5Z', mode: 'stroke' } },
-  { key: 'indetermine', label: 'Indéterminé', color: '#888780', shape: { d: 'M4 4L12 12M12 4L4 12', mode: 'stroke' } },
+  { key: 'peche_active', label: 'Pêche active' },
+  { key: 'peche_transit', label: 'Pêche en transit' },
+  { key: 'transbordement', label: 'Transbordement possible' },
+  { key: 'logistique', label: 'Logistique des bases' },
+  { key: 'etat', label: 'État ou armée' },
+  { key: 'recherche', label: 'Recherche scientifique' },
+  { key: 'commerce', label: 'Commerce en transit' },
+  { key: 'indetermine', label: 'Indéterminé' },
 ];
 
 export const CATEGORY_KEYS = CATEGORIES.map((c) => c.key);
@@ -15,14 +15,20 @@ export function categoryOf(key) {
   return BY_KEY.get(key) ?? BY_KEY.get('indetermine');
 }
 
-export const CONFIDENCE_LABELS = { haute: 'Confiance élevée', moyenne: 'Confiance moyenne', faible: 'Confiance faible' };
+// L'État prend toujours une majuscule, même au milieu d'une phrase.
+export function categoryInSentence(key) {
+  const { label } = categoryOf(key);
+  return label.startsWith('État') ? label : label.toLowerCase();
+}
+
+export const CONFIDENCE_LABELS = { haute: 'Niveau de confiance élevé', moyenne: 'Niveau de confiance moyen', faible: 'Niveau de confiance faible' };
 export const CONFIDENCES = Object.keys(CONFIDENCE_LABELS);
 
 export const EVENT_TYPES = {
-  fishing: 'Pêche',
+  fishing: 'Activité de pêche',
   encounter: 'Rencontre en mer',
   loitering: 'Arrêt prolongé en mer',
-  gap: 'Signal AIS interrompu',
+  gap: 'Interruption du signal AIS',
   port_visit: 'Escale',
 };
 export const EVENT_TYPE_KEYS = Object.keys(EVENT_TYPES);
@@ -34,14 +40,57 @@ export const VESSEL_TYPE_LABELS = {
   support: 'Navire de soutien',
   cargo: 'Cargo',
   tanker: 'Pétrolier',
+  cargo_or_tanker: 'Navire de commerce',
   passenger: 'Navire à passagers',
   bunker: 'Navire de soutage',
   seismic_vessel: 'Navire sismique',
   research: 'Navire de recherche',
-  gear: 'Engin de pêche balisé',
-  other: 'Autre type',
+  gear: 'Engin de pêche équipé d’une balise',
+  other: 'Autre type de navire',
+  other_non_fishing: 'Autre type de navire',
   discrepancy: 'Type incohérent',
 };
 export function vesselTypeLabel(type) {
   return VESSEL_TYPE_LABELS[type] ?? 'Type inconnu';
+}
+
+const GEAR_LABELS = {
+  set_longlines: 'palangre de fond',
+  drifting_longlines: 'palangre dérivante',
+  trawlers: 'chalut',
+  purse_seines: 'senne coulissante',
+  tuna_purse_seines: 'senne à thon',
+  other_purse_seines: 'senne coulissante',
+  seiners: 'senne',
+  other_seines: 'senne',
+  pole_and_line: 'canne',
+  trollers: 'ligne de traîne',
+  set_gillnets: 'filet maillant',
+  fixed_gear: 'engin fixe',
+  pots_and_traps: 'casiers',
+  squid_jigger: 'pêche au calmar',
+  dredge_fishing: 'drague',
+};
+export function gearLabel(gear) {
+  return GEAR_LABELS[gear] ?? null;
+}
+
+const AUTHORIZATION_LABELS = {
+  CCAMLR: 'Commission pour la conservation de la faune et de la flore marines de l’Antarctique',
+  CCSBT: 'Commission pour la conservation du thon rouge du Sud',
+  FFA: 'Agence des pêches du Forum des îles du Pacifique',
+  GFCM: 'Commission générale des pêches pour la Méditerranée',
+  IATTC: 'Commission interaméricaine du thon tropical',
+  ICCAT: 'Commission internationale pour la conservation des thonidés de l’Atlantique',
+  IOTC: 'Commission des thons de l’océan Indien',
+  NAFO: 'Organisation des pêches de l’Atlantique du Nord',
+  NEAFC: 'Commission des pêches de l’Atlantique du Nord',
+  NPFC: 'Commission des pêches du Pacifique Nord',
+  SEAFO: 'Organisation des pêches de l’Atlantique du Sud',
+  SIOFA: 'Accord relatif aux pêches dans le sud de l’océan Indien',
+  SPRFMO: 'Organisation régionale de gestion des pêches du Pacifique Sud',
+  WCPFC: 'Commission des pêches du Pacifique occidental et central',
+};
+export function authorizationLabel(code) {
+  return AUTHORIZATION_LABELS[code] ?? code;
 }

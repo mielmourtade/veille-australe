@@ -1,4 +1,4 @@
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { FLAG, SHIPS, colorOf } from './sprites.js';
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -15,23 +15,41 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
-export function shapeIcon(category, size = 14) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('shape');
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('d', category.shape.d);
-  if (category.shape.mode === 'fill') {
-    path.setAttribute('fill', category.color);
-  } else {
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', category.color);
-    path.setAttribute('stroke-width', '2');
-    path.setAttribute('stroke-linecap', 'round');
-  }
-  svg.append(path);
-  return svg;
+function paint(ctx, sprite, x0, y0) {
+  sprite.rows.forEach((row, y) => [...row].forEach((letter, x) => {
+    if (letter === '.') return;
+    ctx.fillStyle = colorOf(sprite, letter);
+    ctx.fillRect(x0 + x, y0 + y, 1, 1);
+  }));
+}
+
+function canvasOf(width, height, draw) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  draw(canvas.getContext('2d'));
+  return canvas;
+}
+
+// Un pixel du dessin occupe un pixel de l'image, et l'affichage l'agrandit sans le lisser.
+export function shipCanvas(key, { flagged = false } = {}) {
+  const ship = SHIPS[key] ?? SHIPS.indetermine;
+  const width = ship.rows[0].length;
+  const lift = flagged ? FLAG.rows.length : 0;
+  // Le navire reste centré sur sa position, même surmonté d'un fanion.
+  return canvasOf(width, ship.rows.length + 2 * lift, (ctx) => {
+    if (flagged) paint(ctx, FLAG, 7, 1);
+    paint(ctx, ship, 0, lift);
+  });
+}
+
+const urls = new Map();
+export function shipIcon(key, width = 36) {
+  if (!urls.has(key)) urls.set(key, shipCanvas(key).toDataURL());
+  return h('img', { class: 'ship', src: urls.get(key), width, height: Math.round((width * 14) / 24), alt: '' });
+}
+
+export function flagIcon(width = 20) {
+  const canvas = canvasOf(FLAG.rows[0].length, FLAG.rows.length, (ctx) => paint(ctx, FLAG, 0, 0));
+  return h('img', { class: 'ship', src: canvas.toDataURL(), width, height: width, alt: '' });
 }

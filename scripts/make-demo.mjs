@@ -30,8 +30,8 @@ const FLEET = [
 ];
 
 export const DEMO_KNOWN_VESSELS = [
-  { name: 'PATROUILLEUR EXEMPLE', mmsi: '000000105', imo: null, category: 'etat', operator: 'exploitant fictif', source: 'https://example.org/demo' },
-  { name: 'GLACE DÉMO', mmsi: '000000112', imo: null, category: 'logistique', operator: 'exploitant fictif', source: 'https://example.org/demo' },
+  { name: 'PATROUILLEUR EXEMPLE', mmsi: '000000105', imo: null, category: 'etat', operator: 'un exploitant fictif', source: 'https://example.org/demo' },
+  { name: 'GLACE DÉMO', mmsi: '000000112', imo: null, category: 'logistique', operator: 'un exploitant fictif', source: 'https://example.org/demo' },
 ];
 
 function mulberry32(seed) {

@@ -5,6 +5,14 @@ const num = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
+const VAGUE_TYPES = new Set(['other_non_fishing', 'other']);
+const PRECISE_TYPES = new Set(['cargo', 'tanker', 'cargo_or_tanker', 'passenger', 'bunker', 'carrier', 'support', 'research', 'seismic_vessel']);
+
+// Global Fishing Watch range les pétroliers parmi les « autres navires » et ne donne leur vrai type que dans la catégorie détaillée.
+export function preciseType(vesselType, gearType) {
+  return VAGUE_TYPES.has(vesselType) && PRECISE_TYPES.has(gearType) ? gearType : vesselType;
+}
+
 export function flattenReportEntries(json) {
   const rows = [];
   for (const entry of json?.entries ?? []) {

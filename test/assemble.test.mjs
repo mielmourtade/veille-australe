@@ -90,3 +90,17 @@ test('applique les navires connus', () => {
   const data = build({ knownVessels: [{ name: 'CHARLIE', mmsi: '351000001', imo: null, category: 'etat', operator: 'Test', source: 'https://example.org' }] });
   assert.equal(data.vessels.find((v) => v.id === 'c').category, 'etat');
 });
+
+test('un type trop vague est précisé par la catégorie détaillée', () => {
+  const zones = [{ key: 'kerguelen', name: 'Kerguelen', district: 'kerguelen', regionId: 1, label: [0, 0], note: null }];
+  const row = (id, vesselType, gearType) => presence({ vesselId: id, vesselType, gearType });
+  const data = assembleDataset({
+    zones, districts: [], window: { start: '2026-11-10', end: '2026-12-10' }, generatedAt: '2026-12-14T06:00:00Z',
+    presenceRows: [row('p', 'other_non_fishing', 'tanker'), row('q', 'other_non_fishing', 'other_non_fishing'), row('r', 'fishing', 'trawlers')],
+  });
+  const of = (id) => data.vessels.find((v) => v.id === id);
+  assert.equal(of('p').vesselType, 'tanker');
+  assert.equal(of('p').category, 'commerce');
+  assert.equal(of('q').category, 'indetermine');
+  assert.equal(of('r').vesselType, 'fishing');
+});

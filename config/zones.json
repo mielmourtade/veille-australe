@@ -3,7 +3,7 @@
   "districts": [
     { "key": "kerguelen", "name": "Kerguelen" },
     { "key": "crozet", "name": "Crozet" },
-    { "key": "amsterdam", "name": "St-Paul et Amsterdam" },
+    { "key": "amsterdam", "name": "Saint-Paul et Amsterdam" },
     { "key": "eparses", "name": "Îles Éparses" },
     { "key": "adelie", "name": "Terre Adélie" }
   ],
@@ -11,14 +11,14 @@
     { "key": "kerguelen", "name": "Kerguelen", "district": "kerguelen", "regionId": 8387, "label": [69.5, -49.3], "note": null },
     { "key": "crozet", "name": "Crozet", "district": "crozet", "regionId": 8385, "label": [51.8, -46.4], "note": null },
     { "key": "amsterdam", "name": "Saint-Paul et Amsterdam", "district": "amsterdam", "regionId": 8386, "label": [77.55, -38.2], "note": null },
-    { "key": "juan-de-nova", "name": "Juan de Nova", "district": "eparses", "regionId": 8339, "label": [42.71, -17.05], "note": "Île revendiquée aussi par Madagascar" },
-    { "key": "bassas-da-india", "name": "Bassas da India", "district": "eparses", "regionId": 8340, "label": [39.69, -21.48], "note": "Atoll revendiqué aussi par Madagascar" },
-    { "key": "europa", "name": "Europa", "district": "eparses", "regionId": 8341, "label": [40.36, -22.37], "note": "Île revendiquée aussi par Madagascar" },
-    { "key": "glorieuses", "name": "Glorieuses", "district": "eparses", "regionId": 48945, "label": [47.3, -11.55], "note": "Archipel revendiqué aussi par Madagascar et les Comores" },
-    { "key": "tromelin", "name": "Tromelin", "district": "eparses", "regionId": 48946, "label": [54.52, -15.89], "note": "Île revendiquée aussi par Maurice" },
+    { "key": "juan-de-nova", "name": "Juan de Nova", "district": "eparses", "regionId": 8339, "label": [42.71, -17.05], "note": "Madagascar revendique aussi cette île." },
+    { "key": "bassas-da-india", "name": "Bassas da India", "district": "eparses", "regionId": 8340, "label": [39.69, -21.48], "note": "Madagascar revendique aussi cet atoll." },
+    { "key": "europa", "name": "Europa", "district": "eparses", "regionId": 8341, "label": [40.36, -22.37], "note": "Madagascar revendique aussi cette île." },
+    { "key": "glorieuses", "name": "Glorieuses", "district": "eparses", "regionId": 48945, "label": [47.3, -11.55], "note": "Madagascar et les Comores revendiquent aussi cet archipel." },
+    { "key": "tromelin", "name": "Tromelin", "district": "eparses", "regionId": 48946, "label": [54.52, -15.89], "note": "Maurice revendique aussi cette île." },
     {
       "key": "adelie", "name": "Terre Adélie", "district": "adelie", "regionId": null, "label": [140.0, -66.66],
-      "note": "Zone approximative : aucune zone économique reconnue (traité sur l'Antarctique)",
+      "note": "Aucune zone économique n’y est reconnue et le tracé de cette zone est donc approximatif.",
       "polygon": [[[136, -60], [142, -60], [142, -67.5], [136, -67.5], [136, -60]]]
     }
   ]

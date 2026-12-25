@@ -4,54 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veille australe</title>
-  <meta name="description" content="Les navires présents dans les eaux des Terres australes et antarctiques françaises, d'après les données ouvertes de Global Fishing Watch.">
+  <meta name="description" content="Ce site montre quels navires fréquentent les eaux des Terres australes et antarctiques françaises, d’où ils viennent et pourquoi ils s’y trouvent.">
   <meta property="og:title" content="Veille australe">
-  <meta property="og:description" content="Qui navigue dans les eaux des TAAF, d'où viennent ces navires et pourquoi ils sont là.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23EF9F27'/%3E%3C/svg%3E">
+  <meta property="og:description" content="Quels navires fréquentent les eaux des Terres australes et antarctiques françaises, d’où viennent-ils et pourquoi s’y trouvent-ils&nbsp;?">
+  <meta name="theme-color" content="#ffcf5a">
+  <link rel="icon" type="image/png" href="img/icone.png">
+  <link rel="preload" href="fonts/jersey-25.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <aside id="panel" class="panel" aria-label="Navires">
     <button id="sheet-toggle" class="sheet-toggle" type="button" aria-label="Agrandir ou réduire le panneau"></button>
-    <header>
+    <header class="sky">
       <h1>Veille australe</h1>
-      <p class="subtitle">Navires dans les eaux des TAAF · 30 jours</p>
+      <p class="intro">Ce site montre quels navires fréquentent les eaux des Terres australes et antarctiques françaises, d’où ils viennent et pourquoi ils s’y trouvent.</p>
       <p id="meta" class="meta"></p>
     </header>
     <div id="list-view" class="list-view">
-      <div id="stats" class="stats"></div>
-      <nav id="districts" class="chips" aria-label="Zones"></nav>
-      <div id="categories" class="chips" role="group" aria-label="Catégories"></div>
-      <label class="flag-filter">Pavillon <select id="flag"></select></label>
-      <ul id="list" class="vessel-list"></ul>
+      <section class="band filters" aria-label="Filtres">
+        <p id="stats" class="stats" role="status"></p>
+        <div id="categories" class="categories" role="group" aria-label="Raisons probables à afficher"></div>
+        <label class="flag-filter">Pavillon <select id="flag"></select></label>
+      </section>
+      <section class="band fleet" aria-label="Liste des navires">
+        <ul id="list" class="vessel-list"></ul>
+        <button id="more" class="button" type="button" hidden>Afficher d’autres navires</button>
+      </section>
     </div>
-    <section id="detail" class="detail" hidden aria-live="polite"></section>
-    <footer class="panel-footer">
-      <details>
-        <summary>Limites de cet outil</summary>
-        <ul>
-          <li>Les données ont environ 4 jours de retard : ce n'est pas du temps réel.</li>
-          <li>Seuls les navires qui émettent une balise AIS sont visibles ; la plupart des navires militaires l'éteignent.</li>
-          <li>La position n'est connue qu'au moment des événements : pêche, rencontre, arrêt, coupure de balise, escale.</li>
-          <li>La « raison probable » est une déduction automatique, jamais une certitude.</li>
-          <li>Les signaux d'attention sont des faits observés, pas des accusations.</li>
-          <li>La zone de Terre Adélie est approximative : aucune zone économique n'y est reconnue.</li>
-        </ul>
-      </details>
-      <p>
-        Navires : <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Global Fishing Watch</a> (usage non commercial).
-        Zones : <a href="https://www.marineregions.org" target="_blank" rel="noopener">Marine Regions</a>, CC BY 4.0.
-        Terres : <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>.
-        <span id="source-link"></span>
-      </p>
+    <section id="detail" class="band detail" aria-label="Fiche du navire" hidden></section>
+    <footer class="band seabed">
+      <h2>Ce que ces données ne disent pas</h2>
+      <ul class="limits">
+        <li>Les données ont environ quatre jours de retard et ne sont donc pas diffusées en temps réel.</li>
+        <li>Seuls les navires qui émettent un signal AIS sont visibles, or la plupart des navires militaires éteignent leur balise.</li>
+        <li>La position d’un navire n’est connue qu’au moment de ses événements et non sur l’ensemble de sa route.</li>
+        <li>La raison affichée est une déduction assortie d’un niveau de confiance.</li>
+        <li>Une interruption du signal AIS n’est pas nécessairement volontaire, car elle peut provenir d’une mauvaise réception par satellite.</li>
+        <li>Madagascar, les Comores et Maurice revendiquent certaines des îles Éparses.</li>
+        <li>La Terre Adélie n’a pas de zone économique reconnue et le tracé de sa zone est donc approximatif.</li>
+      </ul>
+      <h2>D’où viennent les données</h2>
+      <p>Les données sur les navires proviennent de <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Global Fishing Watch</a> et sont réservées à un usage non commercial. Les zones maritimes proviennent de <a href="https://www.marineregions.org" target="_blank" rel="noopener">Marine Regions</a> sous licence CC BY 4.0. Le tracé des terres provient de <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>.</p>
+      <p id="source-link"></p>
     </footer>
   </aside>
-  <div class="map-wrap">
+  <main class="map-wrap">
     <div id="map" class="map" role="region" aria-label="Carte des navires"></div>
     <div id="banner" class="banner" role="status" hidden></div>
-    <div id="legend" class="legend" aria-label="Légende"></div>
-  </div>
+    <details id="legend" class="legend"></details>
+  </main>
+  <nav id="districts" class="shore" aria-label="Zones"></nav>
   <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>

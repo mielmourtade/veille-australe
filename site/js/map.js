@@ -1,8 +1,15 @@
 import { CATEGORIES, EVENT_TYPES } from './categories.js';
 import { fmtDate } from './format.js';
+import { freeBoxes, latestEvents } from './model.js';
+import { SHIPS } from './sprites.js';
+import { shipCanvas } from './dom.js';
 
-const OCEAN = '#06182a';
+// La carte est calculée à la moitié de la définition de l'écran puis agrandie sans lissage, ce qui lui donne ses pixels.
+const PIXEL_RATIO = 0.5;
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const EMPTY = { type: 'FeatureCollection', features: [] };
+const NOTHING = ['==', ['get', 'vesselId'], ''];
+const RANK = new Map(CATEGORIES.map((c, i) => [c.key, i]));
 
 const line = (coordinates) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } });
 function graticule(step = 10) {
@@ -12,32 +19,15 @@ function graticule(step = 10) {
   return { type: 'FeatureCollection', features };
 }
 
-function makeIcon(category, ratio = 2, size = 16) {
-  const px = size * ratio;
-  const canvas = document.createElement('canvas');
-  canvas.width = px;
-  canvas.height = px;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(ratio, ratio);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  const path = new Path2D(category.shape.d);
-  if (category.shape.mode === 'fill') {
-    ctx.fillStyle = category.color;
-    ctx.fill(path);
-    ctx.strokeStyle = OCEAN;
-    ctx.lineWidth = 1;
-    ctx.stroke(path);
-  } else {
-    ctx.strokeStyle = OCEAN;
-    ctx.lineWidth = 4;
-    ctx.stroke(path);
-    ctx.strokeStyle = category.color;
-    ctx.lineWidth = 2.2;
-    ctx.stroke(path);
-  }
-  return ctx.getImageData(0, 0, px, px);
-}
+const isIce = (feature) => feature.geometry.coordinates.flat(feature.geometry.type === 'Polygon' ? 1 : 2).every(([, lat]) => lat < -59);
+const withIce = (geo) => ({ ...geo, features: geo.features.map((f) => ({ ...f, properties: { ...f.properties, ice: isIce(f) } })) });
+
+const HALF_CELL = 0.25;
+const cellSquare = ([lon, lat, hours]) => ({
+  type: 'Feature',
+  properties: { hours },
+  geometry: { type: 'Polygon', coordinates: [[[lon - HALF_CELL, lat - HALF_CELL], [lon + HALF_CELL, lat - HALF_CELL], [lon + HALF_CELL, lat + HALF_CELL], [lon - HALF_CELL, lat + HALF_CELL], [lon - HALF_CELL, lat - HALF_CELL]]] },
+});
 
 const emptyBounds = () => [Infinity, Infinity, -Infinity, -Infinity];
 function extendBounds(b, coords) {
@@ -51,39 +41,43 @@ function extendBounds(b, coords) {
 }
 
 function buildStyle(zonesGeo, landGeo) {
+  const [sea, water, foam, ink, sand] = ['--open-sea', '--light-water', '--foam', '--ink', '--sand'].map(token);
+  const ship = { 'icon-image': ['concat', 'ship-', ['get', 'category'], ['case', ['get', 'alert'], '-flagged', '']] };
   return {
     version: 8,
     projection: { type: 'globe' },
     sources: {
-      land: { type: 'geojson', data: landGeo },
+      land: { type: 'geojson', data: withIce(landGeo) },
       zones: { type: 'geojson', data: zonesGeo },
       graticule: { type: 'geojson', data: graticule() },
       density: { type: 'geojson', data: EMPTY },
       events: { type: 'geojson', data: EMPTY },
     },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': OCEAN } },
-      { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#123a5c', 'line-width': 0.5 } },
-      { id: 'density', type: 'circle', source: 'density', paint: {
-        'circle-color': '#1D9E75', 'circle-opacity': 0.22, 'circle-blur': 0.6,
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, ['interpolate', ['linear'], ['get', 'hours'], 0, 2, 400, 8], 6, ['interpolate', ['linear'], ['get', 'hours'], 0, 8, 400, 30]],
+      { id: 'background', type: 'background', paint: { 'background-color': sea } },
+      { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': water, 'line-opacity': 0.16, 'line-width': 2 } },
+      { id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': water, 'fill-opacity': 0.18, 'fill-antialias': false } },
+      { id: 'density', type: 'fill', source: 'density', paint: { 'fill-color': water, 'fill-antialias': false, 'fill-opacity': ['step', ['get', 'hours'], 0.14, 25, 0.28, 100, 0.45, 300, 0.65] } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': ['case', ['get', 'ice'], foam, sand], 'fill-antialias': false } },
+      { id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': foam, 'line-width': 2, 'line-dasharray': [3, 2] } },
+      { id: 'events', type: 'circle', source: 'events', filter: ['!', ['get', 'latest']], paint: {
+        'circle-radius': 4, 'circle-color': ['match', ['get', 'category'], ...CATEGORIES.flatMap((c) => [c.key, SHIPS[c.key].colors.h]), foam], 'circle-stroke-color': ink, 'circle-stroke-width': 2,
       } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#26313d' } },
-      { id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#378ADD', 'fill-opacity': 0.07 } },
-      { id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#85B7EB', 'line-width': 1, 'line-dasharray': [3, 2] } },
-      { id: 'events-alert', type: 'circle', source: 'events', filter: ['==', ['get', 'alert'], true], paint: {
-        'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#E24B4A', 'circle-stroke-width': 1.5,
-      } },
-      { id: 'events', type: 'symbol', source: 'events', layout: {
-        'icon-image': ['concat', 'shape-', ['get', 'category']], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
-      } },
-      { id: 'selected', type: 'circle', source: 'events', filter: ['==', ['get', 'vesselId'], ''], paint: {
-        'circle-radius': 13, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 1.5,
-      } },
-      { id: 'events-hit', type: 'circle', source: 'events', paint: { 'circle-radius': 14, 'circle-color': '#000000', 'circle-opacity': 0.01 } },
+      // Les navires qui se chevauchent s'effacent, les plus importants d'abord visibles. Le zoom fait réapparaître les autres.
+      { id: 'ships', type: 'symbol', source: 'events', filter: ['get', 'latest'], layout: { ...ship, 'icon-padding': 0, 'symbol-sort-key': ['get', 'rank'] } },
+      { id: 'ship-selected', type: 'symbol', source: 'events', filter: NOTHING, layout: { ...ship, 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
+      { id: 'events-hit', type: 'circle', source: 'events', paint: { 'circle-radius': 16, 'circle-color': ink, 'circle-opacity': 0 } },
     ],
   };
 }
+
+// Les îles du canal du Mozambique sont si proches que leurs noms se placent à l'ouest, chacun à sa hauteur.
+const LABEL_BELOW = { anchor: 'top', offset: [0, 16] };
+const LABEL_PLACES = {
+  'juan-de-nova': { anchor: 'right', offset: [-34, 0] },
+  'bassas-da-india': { anchor: 'bottom-right', offset: [-34, 0] },
+  europa: { anchor: 'top-right', offset: [-34, 6] },
+};
 
 function zoneLabel(zone) {
   const el = document.createElement('div');
@@ -98,29 +92,43 @@ export function createMap(container, { zonesGeo, landGeo, zones, onSelect, paddi
     try {
       map = new maplibregl.Map({
         container, style: buildStyle(zonesGeo, landGeo), center: [62, -38], zoom: 2, minZoom: 1, maxZoom: 9,
-        attributionControl: false, renderWorldCopies: false,
+        attributionControl: false, renderWorldCopies: false, pixelRatio: PIXEL_RATIO, fadeDuration: 0,
+        locale: { 'NavigationControl.ZoomIn': 'Rapprocher', 'NavigationControl.ZoomOut': 'Éloigner', 'Map.Title': 'Carte des navires' },
       });
     } catch (err) {
       reject(err);
       return;
     }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    map.addControl(new maplibregl.AttributionControl({
-      compact: true,
-      customAttribution: 'Global Fishing Watch · Marine Regions (CC BY 4.0) · Natural Earth',
-    }), 'bottom-right');
-
     const fit = (b, maxZoom) => {
       if (!Number.isFinite(b[0])) return;
-      if (b[0] === b[2] && b[1] === b[3]) map.flyTo({ center: [b[0], b[1]], zoom: 6, padding: padding() });
-      else map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: padding(), maxZoom, duration: 900 });
+      // Un point unique devient un petit rectangle. « flyTo » garderait la marge en mémoire et elle s'ajouterait au cadrage suivant.
+      const [west, south, east, north] = b[0] === b[2] && b[1] === b[3] ? [b[0] - 0.5, b[1] - 0.5, b[2] + 0.5, b[3] + 0.5] : b;
+      map.fitBounds([[west, south], [east, north]], { padding: padding(), maxZoom, duration: 900 });
     };
 
     map.once('load', () => {
-      for (const c of CATEGORIES) map.addImage(`shape-${c.key}`, makeIcon(c), { pixelRatio: 2 });
-      for (const z of zones) new maplibregl.Marker({ element: zoneLabel(z), anchor: 'left', offset: [-3, 0] }).setLngLat(z.label).addTo(map);
+      for (const c of CATEGORIES) {
+        for (const flagged of [false, true]) {
+          const canvas = shipCanvas(c.key, { flagged });
+          const image = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+          map.addImage(`ship-${c.key}${flagged ? '-flagged' : ''}`, image, { pixelRatio: PIXEL_RATIO });
+        }
+      }
+      const labels = zones.map((z) => {
+        const element = zoneLabel(z);
+        new maplibregl.Marker({ element, ...(LABEL_PLACES[z.key] ?? LABEL_BELOW) }).setLngLat(z.label).addTo(map);
+        return element;
+      });
+      const declutter = () => {
+        const free = freeBoxes(labels.map((label) => label.getBoundingClientRect()));
+        labels.forEach((label, i) => label.classList.toggle('is-covered', !free[i]));
+      };
+      map.on('move', declutter);
+      map.on('resize', declutter);
+      declutter();
 
-      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: 'map-popup' });
+      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 20, className: 'map-popup' });
       map.on('mousemove', 'events-hit', (e) => {
         const f = e.features?.[0];
         if (!f) return;
@@ -129,7 +137,7 @@ export function createMap(container, { zonesGeo, landGeo, zones, onSelect, paddi
         const title = document.createElement('strong');
         title.textContent = f.properties.name;
         const sub = document.createElement('div');
-        sub.textContent = `${EVENT_TYPES[f.properties.type] ?? f.properties.type} · ${fmtDate(f.properties.start)}`;
+        sub.textContent = `${EVENT_TYPES[f.properties.type] ?? 'Événement'} le ${fmtDate(f.properties.start)}`;
         box.append(title, sub);
         popup.setLngLat(f.geometry.coordinates).setDOMContent(box).addTo(map);
       });
@@ -144,6 +152,7 @@ export function createMap(container, { zonesGeo, landGeo, zones, onSelect, paddi
 
       resolve({
         setEvents(events, vesselsById) {
+          const latest = latestEvents(events);
           map.getSource('events').setData({
             type: 'FeatureCollection',
             features: events.map((e) => {
@@ -151,7 +160,7 @@ export function createMap(container, { zonesGeo, landGeo, zones, onSelect, paddi
               return {
                 type: 'Feature',
                 geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
-                properties: { id: e.id, vesselId: e.vesselId, type: e.type, start: e.start, name: v?.name ?? 'Nom inconnu', category: v?.category ?? 'indetermine', alert: (v?.alerts.length ?? 0) > 0 },
+                properties: { id: e.id, vesselId: e.vesselId, type: e.type, start: e.start, name: v?.name ?? 'Nom inconnu', category: v?.category ?? 'indetermine', alert: (v?.alerts.length ?? 0) > 0, latest: latest.has(e.id), rank: (RANK.get(v?.category) ?? 9) - ((v?.alerts.length ?? 0) > 0 ? 10 : 0) },
               };
             }),
           });
@@ -159,14 +168,16 @@ export function createMap(container, { zonesGeo, landGeo, zones, onSelect, paddi
         setDensity(cells) {
           map.getSource('density').setData({
             type: 'FeatureCollection',
-            features: cells.map(([lon, lat, hours]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { hours } })),
+            features: cells.map(cellSquare),
           });
         },
         highlight(vesselId) {
           const id = vesselId ?? '';
-          map.setFilter('selected', ['==', ['get', 'vesselId'], id]);
-          map.setPaintProperty('events', 'icon-opacity', id ? ['case', ['==', ['get', 'vesselId'], id], 1, 0.25] : 1);
-          map.setPaintProperty('events-alert', 'circle-stroke-opacity', id ? ['case', ['==', ['get', 'vesselId'], id], 1, 0.25] : 1);
+          map.setFilter('ship-selected', id ? ['all', ['get', 'latest'], ['==', ['get', 'vesselId'], id]] : NOTHING);
+          map.setPaintProperty('ships', 'icon-opacity', id ? 0.25 : 1);
+          for (const property of ['circle-opacity', 'circle-stroke-opacity']) {
+            map.setPaintProperty('events', property, id ? ['case', ['==', ['get', 'vesselId'], id], 1, 0.15] : 1);
+          }
         },
         fitEvents(events, zoneKeys = []) {
           const b = emptyBounds();
