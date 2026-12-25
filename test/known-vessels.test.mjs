@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CATEGORY_KEYS } from '../site/js/categories.js';
+import { classify } from '../scripts/lib/classify.mjs';
 
 const list = JSON.parse(readFileSync(new URL('../config/known-vessels.json', import.meta.url), 'utf8'));
 
@@ -16,4 +17,12 @@ test('chaque navire connu est identifiable et sourcé', () => {
     assert.equal(typeof k.operator, 'string', k.name);
     assert.match(k.source, /^https:\/\//, k.name);
   }
+});
+
+test('le Xue Long, déclaré comme cargo, est reconnu comme navire de recherche', () => {
+  const vessel = { name: 'XUE LONG', flag: 'CHN', mmsi: '412018330', imo: '8877899', vesselType: 'cargo_or_tanker', zones: ['adelie'], presenceHours: 9 };
+  const r = classify(vessel, [], { knownVessels: list, zoneNames: { adelie: 'Terre Adélie' }, approximateZones: ['adelie'] });
+  assert.equal(r.category, 'recherche');
+  assert.equal(r.confidence, 'haute');
+  assert.deepEqual(r.reasons, ['Ce navire connu est exploité par l’Institut chinois de recherche polaire.']);
 });

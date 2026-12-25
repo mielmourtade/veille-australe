@@ -1,4 +1,5 @@
 [
   { "name": "MARION DUFRESNE", "mmsi": "227235000", "imo": "9050814", "category": "logistique", "operator": "les TAAF et la Flotte océanographique française", "source": "https://fr.wikipedia.org/wiki/Marion_Dufresne_(1995)" },
-  { "name": "L'ASTROLABE", "mmsi": null, "imo": "9797539", "category": "etat", "operator": "la Marine nationale", "source": "https://en.wikipedia.org/wiki/L%27Astrolabe_(2016_icebreaker)" }
+  { "name": "L'ASTROLABE", "mmsi": null, "imo": "9797539", "category": "etat", "operator": "la Marine nationale", "source": "https://en.wikipedia.org/wiki/L%27Astrolabe_(2016_icebreaker)" },
+  { "name": "XUE LONG", "mmsi": null, "imo": "8877899", "category": "recherche", "operator": "l’Institut chinois de recherche polaire", "source": "https://en.wikipedia.org/wiki/Xue_Long" }
 ]
